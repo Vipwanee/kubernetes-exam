@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.engine import create_engine
+from sqlalchemy import text
 import os
 
 # creating a FastAPI server
@@ -40,7 +41,7 @@ async def get_status():
 @server.get('/users')
 async def get_users():
     with mysql_engine.connect() as connection:
-        results = connection.execute('SELECT * FROM Users;')
+        results = connection.execute(text('SELECT * FROM Users;'))
 
     results = [
         User(
@@ -55,7 +56,7 @@ async def get_users():
 async def get_user(user_id):
     with mysql_engine.connect() as connection:
         results = connection.execute(
-            'SELECT * FROM Users WHERE Users.id = {};'.format(user_id))
+            text('SELECT * FROM Users WHERE Users.id = :id'), {'id': user_id})
 
     results = [
         User(
